@@ -3,6 +3,30 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Приём заявок</title><link rel="stylesheet" href="style.css">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2248%22%20height%3D%2248%22%20viewBox%3D%220%200%2048%2048%22%3E%3Crect%20width%3D%2248%22%20height%3D%2248%22%20rx%3D%2210%22%20fill%3D%22%23183452%22%2F%3E%3Cg%20transform%3D%22translate(6%206)%22%3E%3Cpath%20fill%3D%22%23ffb452%22%20d%3D%22M1%209%2018%201l17%208-17%208zM1%2014l17%208%2017-8v6l-17%208-17-8z%22%2F%3E%3Cpath%20fill%3D%22white%22%20d%3D%22M1%2024l17%208%2017-8v4l-17%208-17-8z%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
+<meta name="theme-color" content="#183452">
+<meta name="apple-mobile-web-app-title" content="Заявки">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<script>
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  navigator.serviceWorker.register('./sw.js', {updateViaCache: 'none'})
+    .then(() => navigator.serviceWorker.ready)
+    .then(registration => {
+      const check = () => {
+        if (navigator.onLine) registration.active?.postMessage('check-offline');
+      };
+      let timer;
+      const scheduleCheck = () => {
+        clearTimeout(timer);
+        timer = setTimeout(check, 500);
+      };
+      navigator.serviceWorker.addEventListener('controllerchange', scheduleCheck);
+      window.addEventListener('online', scheduleCheck);
+      scheduleCheck();
+    })
+    .catch(error => console.warn('Не удалось подготовить работу без сети', error));
+}
+</script>
 <script defer src="app.js"></script></head>
 <body>
 <header><div class="wrap bar">

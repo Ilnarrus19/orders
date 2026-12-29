@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <title>Приём заявок</title>
+  <rect width="512" height="512" fill="#183452"/>
+  <path fill="#ffb452" d="M66 180 256 90l190 90-190 90z"/>
+  <path fill="#ffb452" d="M66 230l190 90 190-90v60l-190 90-190-90z"/>
+  <path fill="#fff" d="M66 330l190 90 190-90v44l-190 90-190-90z"/>
+  <path d="m202 176 36 30 75-62" stroke="#183452" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+</svg>
