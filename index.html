@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Приём заявок</title><link rel="stylesheet" href="style.css">
+<script defer src="app.js"></script></head>
+<body>
+<header><div class="wrap bar">
+<div class="brand"><svg width="35" height="35" viewBox="0 0 36 36" aria-hidden="true"><path fill="#ffb452" d="M1 9 18 1l17 8-17 8zM1 14l17 8 17-8v6l-17 8-17-8z"/><path fill="white" d="M1 24l17 8 17-8v4l-17 8-17-8z"/></svg>Приём заявок</div>
+<nav><button data-a="in">Входящие</button><button data-a="out">Сборка и погрузки</button></nav>
+<button data-a="backup" class="backup">Копии данных</button></div></header>
+<main class="wrap">
+<div class="notice"><b>Демо</b> Только выдуманные данные. Почта и 1С имитируются, сообщения не отправляются.</div>
+<div id="screen"></div>
+</main>
+<template id="art">
+<svg viewBox="0 0 520 310" aria-hidden="true" class="art">
+<defs><clipPath id="sky"><path d="M25 242C5 125 100 48 198 61S375 -15 455 77Q520 145 489 242Z"/></clipPath></defs>
+<g clip-path="url(#sky)"><path fill="#cfe5f5" d="M0 0H520V250H0z"/><circle cx="370" cy="106" r="52" fill="#ffbf5d"/>
+<path fill="white" d="M70 105h130q-7-16-30-13-19-41-55-3-31-5-45 16M300 75h62q-8-10-19-8-17-16-43 8"/>
+<path fill="#81aec3" d="M0 165Q105 126 222 173Q388 107 520 147V250H0"/>
+<path fill="#548795" d="M0 187Q300 115 520 186V250H0"/>
+<path fill="#ffcf83" d="M0 158Q300 175 520 221V250H0"/>
+<path stroke="#eff6fb" stroke-width="5" d="m0 173 229 35M0 190l200 31M0 213l130 16"/>
+<g fill="#295467"><path d="M404 185v-56q8-30 20 0v56M444 188v-77q9-40 20 0v77M470 190v-47q9-35 17 0v47"/></g></g>
+<ellipse cx="273" cy="251" rx="211" ry="9" fill="#abc7d9"/>
+<g stroke="#183452" stroke-width="5" stroke-linejoin="round"><path fill="#183452" d="M99 205h334v29H99z"/>
+<rect x="95" y="97" width="228" height="117" rx="6" fill="white"/>
+<path fill="#ffc16c" d="M96 193h227v20H96z"/>
+<path fill="#ff9e38" d="M333 134h48q12 0 17 9l26 42 17 9v32H333z"/>
+<path fill="#295372" d="M351 146h34l22 36h-56z"/>
+<path stroke="white" d="m378 150 15 27"/>
+<path d="M351 194h14M429 212h18" stroke-linecap="round"/>
+<g fill="#193854"><circle cx="154" cy="231" r="24"/><circle cx="386" cy="231" r="24"/></g>
+<g fill="white"><circle cx="154" cy="231" r="12"/><circle cx="386" cy="231" r="12"/></g>
+<path fill="#deedf6" d="m176 135 33-15 33 15v31l-33 15-33-15z"/><path fill="none" d="m176 135 33 16 33-16m-33 16v30m-16-53 32 15v11"/>
+<path stroke-linecap="round" d="M52 143h65m-83 20h61m-34 19h41"/></g></svg>
+</template>
+<dialog><div class="line"><h2 id="title"></h2><button data-a="close" aria-label="Закрыть">×</button></div><div id="body"></div></dialog>
+<div id="toast" role="status"></div>
+</body></html>
