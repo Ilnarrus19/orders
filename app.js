@@ -8,6 +8,7 @@ const stages=['Получена','На проверке','Сохранена б�
 const esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const rub=n=>n.toLocaleString('ru-RU')+' ₽', date=t=>t?new Date(t).toLocaleString('ru-RU',{dateStyle:'short',timeStyle:'short',timeZone:'Asia/Yekaterinburg'}):'Время уточняется';
 const now=()=>new Date().toISOString(), fresh=()=>({version:1,next:1,items:[],bind:[...base],stock:[6,0,45,90,3]});
+let calendar=null;
 let db=fresh(), selected='', warehouse=false,filter='',timer;
 const current=()=>db.items.find(o=>o.id===selected), last=o=>o.bills.at(-1), shipped=o=>o.s>=5&&o.s<=9;
 const available=i=>db.stock[i]-db.items.filter(shipped).reduce((n,o)=>n+last(o).lines[i].n,0);
@@ -84,7 +85,7 @@ function card(o){
  ${flag(o)?'<p class="warn">'+esc(flag(o))+(late(o)?' — напомните сборщику подготовить заказ.':'')+'</p>':''}
  <div class="line sub"><h3>Состав заявки</h3><span>Прайс · ${prices[o.price]||'Уточнить'}</span></div>
  ${table(lines)}
- ${shipped(o)?'<p class="letter">'+(s===9?'Товар доставлен':'Товар закреплён за клиентом')+'\n'+esc(schedule(o))+'</p>':''}
+ ${shipped(o)?'<p class="letter">'+(s===9?'Товар доставлен':'Товар закреплён за клиентом')+'\n'+esc(schedule(o))+'</p><p id="workdays">'+deliveryDays(o)+'</p>':''}
  ${s===3?'<h3>Ответ клиента · имитация</h3>':''}
  ${s===11?'<p>Всё отсутствует. Реализация не проведена.</p>'+btn('msg','Подготовить сообщение клиенту'):''}
  ${(s===3||s===4)&&o.q[0]&&available(0)!==lines[0].a?'<p class="warn">На складе сейчас '+available(0)+' дисков. При подтверждении сверим остаток.</p>':''}<div class="actions">${buttons}</div>
@@ -250,3 +251,78 @@ try{const raw=localStorage.getItem(key);if(raw)db=validate(JSON.parse(raw));rend
 catch{$('#screen').textContent='Не удалось прочитать хранилище браузера. Проверьте доступ или загрузите копию.'}
 setInterval(()=>{if(!dialog.open&&db.items.some(late))render()},30000);
 
+
+// Calendar data is public. Orders never leave the browser.
+const calendarKey='orders-calendar-ru';
+const dayKey=()=>new Date(Date.now()+5*3600000).toISOString().slice(0,10);
+const shortDay=iso=>new Date(iso+'T00:00:00Z').toLocaleDateString('ru-RU',{
+  day:'numeric',month:'long',timeZone:'UTC'
+});
+function validCalendar(c){
+ if(!c||!Number.isFinite(Date.parse(c.updated_at))||!c.days)return false;
+ const keys=Object.keys(c.days).sort();
+ return keys.length===91 && keys.every((k,i)=>/^\d{4}-\d\d-\d\d$/.test(k)
+   && ['рабочий','выходной'].includes(c.days[k])
+   && Date.parse(k)===Date.parse(keys[0])+i*86400000);
+}
+function deliveryDays(o){
+ if(!o?.delivery||o.s===9)return '';
+ const today=dayKey(), end=o.delivery.slice(0,10);
+ if(end<today)return 'Плановая дата доставки прошла.';
+ const days=calendar?.days;
+ if(!days?.[today]||!days[end])return 'На этот срок нет данных календаря.';
+ const count=Object.keys(days).filter(k=>k>today&&k<=end&&days[k]==='рабочий').length;
+ return 'Рабочих дней до доставки — '+count+' (без сегодняшнего дня, включая дату доставки). '+
+   (days[end]==='выходной'?'Доставка выпадает на выходной.':'');
+}
+function showCalendar(saved){
+ const box=$('#calendar'),today=dayKey(),days=calendar?.days;
+ if($('#workdays'))$('#workdays').textContent=deliveryDays(current());
+ if(!days?.[today]){
+   box.textContent=location.protocol==='file:'?'Календарь доступен в опубликованном приложении.':
+    'Календарь недоступен. Проверьте подключение и откройте приложение снова. Заявки работают.';
+   return;
+ }
+ const future=Object.keys(days).sort().filter(k=>k>today);
+ const next=future.find(k=>days[k]==='рабочий');
+ const first=future.find(k=>days[k]==='выходной');
+ let end=first;
+ for(const k of future){
+   if(k<=first)continue;
+   if(days[k]!=='выходной')break;
+   end=k;
+ }
+ const range=first?shortDay(first).replace(' ',' ')+(first===end?'':' — '+shortDay(end).replace(' ',' ')):'нет данных';
+ const stale=Date.now()-Date.parse(calendar.updated_at)>86400000;
+ box.innerHTML=`<div><strong>Сегодня, ${shortDay(today)}</strong>
+ <span class="status">${days[today]} день</span></div>
+ <div>Следующий рабочий день <b>${next?shortDay(next):'нет данных'}</b></div>
+ <div>Ближайшие выходные <b>${range}</b></div>
+ <small>Россия · пятидневка · isDayOff<br>${saved||stale?'Сохранённые данные · ':''}Обновлено ${date(calendar.updated_at)} (ЕКБ)</small>`;
+}
+async function loadCalendar(){
+ if(location.protocol==='file:'||!navigator.onLine)return showCalendar(true);
+ const controller=new AbortController();
+ const timeout=setTimeout(()=>controller.abort(),9000);
+ try{
+   const response=await fetch('./data.json',{cache:'no-store',signal:controller.signal});
+   if(!response.ok)throw Error('calendar');
+   const data=await response.json();
+   if(!validCalendar(data))throw Error('format');
+   if(!calendar||Date.parse(data.updated_at)>=Date.parse(calendar.updated_at)){
+     calendar=data;
+     try{localStorage.setItem(calendarKey,JSON.stringify(data))}catch{}
+   }
+   showCalendar(false);
+ }catch{showCalendar(true)}
+ finally{clearTimeout(timeout)}
+}
+try{
+ const cached=JSON.parse(localStorage.getItem(calendarKey));
+ if(validCalendar(cached)){calendar=cached;showCalendar(true)}
+}catch{}
+loadCalendar();
+window.addEventListener('online',loadCalendar);
+window.addEventListener('offline',()=>showCalendar(true));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadCalendar()});
+setInterval(()=>{if(!document.hidden)loadCalendar()},15*60*1000);

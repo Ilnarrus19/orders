@@ -1,5 +1,5 @@
 // Increase VERSION before every deployment.
-const VERSION = 1;
+const VERSION = 2;
 const PREFIX = 'orders-shell-v';
 const CACHE = PREFIX + VERSION;
 const assets = ['index.html', 'style.css', 'app.js', 'manifest.webmanifest',

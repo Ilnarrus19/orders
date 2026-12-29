@@ -105,3 +105,16 @@ input,select{font-size:16px}
 .tr{font-size:14px;gap:9px 4px;overflow-wrap:anywhere}
 .tr span small{font-size:12px}
 }
+#calendar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px;padding:16px 20px;margin-bottom:24px;border-left:4px solid #ffb452;background:white;border-radius:8px;font-size:14px;color:var(--muted)}
+#calendar strong,#calendar b{display:block;color:var(--ink);font-size:16px}
+#calendar .status{display:inline-block;margin-top:4px}
+#calendar small{font-size:13px}
+#workdays:empty{display:none}
+@media(max-width:600px){
+ #calendar{display:block;padding:12px;margin-bottom:16px}
+ #calendar div{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:7px}
+ #calendar b{text-align:right;font-size:14px;max-width:51%;text-wrap:balance}
+ #calendar .status{font-size:13px;margin:0}
+ #calendar small{display:block;padding-top:7px;border-top:1px solid var(--line)}
+ main:has(.opened) #calendar{display:none}
+}
